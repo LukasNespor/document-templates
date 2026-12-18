@@ -72,8 +72,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 AI_FIELD_NAMES_ENABLED=false
 AZURE_OPENAI_ENDPOINT=https://YOUR_RESOURCE_NAME.openai.azure.com
 AZURE_OPENAI_API_KEY=YOUR_API_KEY
-AZURE_OPENAI_DEPLOYMENT=gpt-4.1-mini
-AZURE_OPENAI_API_VERSION=2025-01-01-preview
+AZURE_OPENAI_DEPLOYMENT=gpt-6-luna
 ```
 
 - **Disabled (default)**: no request is made to Azure OpenAI at all. Form fields are labelled with the field name from the template.
