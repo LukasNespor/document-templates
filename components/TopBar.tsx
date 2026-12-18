@@ -1,6 +1,7 @@
 "use client";
 
-import { FileText, Upload, HelpCircle, LogOut, User, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { FileText, Upload, HelpCircle, LogOut, User, Users, ChevronDown } from "lucide-react";
 
 interface TopBarProps {
   onAddTemplate: () => void;
@@ -14,6 +15,33 @@ interface TopBarProps {
 }
 
 export default function TopBar({ onAddTemplate, onHelp, onHome, username, isAdmin, onLogout, onProfileClick, onManageUsers }: TopBarProps) {
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isUserMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsUserMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isUserMenuOpen]);
+
   return (
     <div
       className="fixed top-0 left-0 right-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg z-50"
@@ -60,27 +88,58 @@ export default function TopBar({ onAddTemplate, onHelp, onHome, username, isAdmi
           )}
 
           {username && (
-            <>
+            <div className="relative" ref={userMenuRef}>
               <button
-                onClick={onProfileClick}
-                className="bg-blue-800/50 hover:bg-blue-800 px-4 py-2.5 rounded-lg flex items-center gap-2 backdrop-blur-sm transition-all cursor-pointer"
-                title="Změnit profil"
+                onClick={() => setIsUserMenuOpen((open) => !open)}
+                className="bg-blue-800/50 hover:bg-blue-800 px-4 py-2.5 rounded-lg flex items-center gap-2 backdrop-blur-sm transition-all"
+                title="Účet"
+                aria-haspopup="menu"
+                aria-expanded={isUserMenuOpen}
               >
                 <User className="w-5 h-5" />
                 <span className="hidden sm:inline font-medium">{username}</span>
+                <ChevronDown className={`w-4 h-4 transition-transform ${isUserMenuOpen ? "rotate-180" : ""}`} />
               </button>
 
-              {onLogout && (
-                <button
-                  onClick={onLogout}
-                  className="bg-red-600/80 hover:bg-red-600 px-4 py-2.5 rounded-lg font-medium transition-all flex items-center gap-2 backdrop-blur-sm"
-                  title="Odhlásit se"
+              {isUserMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-56 bg-white text-gray-700 rounded-lg shadow-xl border border-gray-200 py-1 overflow-hidden"
                 >
-                  <LogOut className="w-5 h-5" />
-                  <span className="hidden sm:inline">Odhlásit</span>
-                </button>
+                  <div className="px-4 py-2 border-b border-gray-100 sm:hidden">
+                    <p className="font-medium text-gray-900 truncate">{username}</p>
+                  </div>
+
+                  {onProfileClick && (
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onProfileClick();
+                      }}
+                      className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-gray-50 transition-colors text-left"
+                    >
+                      <User className="w-4 h-4 text-gray-500" />
+                      <span>Můj profil</span>
+                    </button>
+                  )}
+
+                  {onLogout && (
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        onLogout();
+                      }}
+                      className="w-full px-4 py-2.5 flex items-center gap-3 hover:bg-red-50 text-red-600 transition-colors text-left"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Odhlásit se</span>
+                    </button>
+                  )}
+                </div>
               )}
-            </>
+            </div>
           )}
         </div>
       </div>
